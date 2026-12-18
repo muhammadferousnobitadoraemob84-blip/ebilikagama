@@ -5,6 +5,7 @@ import { ensureDatabase, isDatabaseDown } from "@/lib/db-init";
 import { replayThumbUrl } from "@/lib/image-url";
 import { getThumbnailMeta } from "@/lib/thumb-meta";
 import { isDbUnavailableError, serviceUnavailable } from "@/lib/api-errors";
+import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -94,39 +95,134 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - Create replay
+// POST - Create replay (admin only). Always answers with JSON.
 export async function POST(request: NextRequest) {
   try {
+    // Admin session required. The edge proxy allowlists /api/replays so the
+    // public GET works, which also let unauthenticated POSTs reach this
+    // handler — the mutation must check the session itself.
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Akses ditolak. Sila log masuk semula.",
+          errorCode: "UNAUTHORIZED",
+          error: "Unauthorized",
+        },
+        { status: 401 }
+      );
+    }
+
     await ensureDatabase();
 
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    try {
+      body = await request.json();
+    } catch {
+      // Malformed JSON used to fall through to a generic 500.
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Data permintaan tidak sah.",
+          errorCode: "INVALID_JSON",
+          error: "Data permintaan tidak sah",
+        },
+        { status: 400 }
+      );
+    }
+
     const { title, description, date, googleDriveId, googleDriveUrl, thumbnail, published } = body;
 
-    if (!title || !googleDriveId) {
+    if (
+      typeof title !== "string" || !title.trim() ||
+      typeof googleDriveId !== "string" || !googleDriveId.trim()
+    ) {
       return NextResponse.json(
-        { error: "Tajuk dan Google Drive ID diperlukan" },
+        {
+          success: false,
+          message: "Tajuk dan Google Drive ID diperlukan",
+          errorCode: "VALIDATION_ERROR",
+          error: "Tajuk dan Google Drive ID diperlukan",
+        },
         { status: 400 }
+      );
+    }
+
+    // The thumbnail travels base64-encoded inside this JSON body and Vercel
+    // rejects request bodies over 4.5 MB with a plain-text 413 (which the
+    // form used to feed to JSON.parse). Reject oversized images here with a
+    // JSON error instead. 4.5M chars ≈ 3.3 MB of raw image.
+    if (typeof thumbnail === "string" && thumbnail.length > 4_500_000) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Thumbnail terlalu besar. Saiz maksimum ialah 3 MB.",
+          errorCode: "THUMBNAIL_TOO_LARGE",
+          error: "Thumbnail terlalu besar",
+        },
+        { status: 413 }
+      );
+    }
+
+    // Retry guard: a retried create request must not duplicate a record.
+    const replayDate =
+      typeof date === "string" && date ? date : new Date().toISOString().split("T")[0];
+    const duplicate = await prisma.replay.findFirst({
+      where: { googleDriveId: googleDriveId.trim(), date: replayDate },
+      select: { id: true },
+    });
+    if (duplicate) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Rakaman dengan video dan tarikh yang sama sudah wujud.",
+          errorCode: "DUPLICATE_REPLAY",
+          error: "Rakaman sudah wujud",
+        },
+        { status: 409 }
       );
     }
 
     const replay = await prisma.replay.create({
       data: {
-        title,
-        description: description || null,
-        date: date || new Date().toISOString().split("T")[0],
-        googleDriveId,
-        googleDriveUrl: googleDriveUrl || null,
-        videoUrl: `https://drive.google.com/file/d/${googleDriveId}/preview`,
-        thumbnail: thumbnail || null,
-        published: published || false,
+        title: title.trim(),
+        description:
+          typeof description === "string" && description.trim() ? description.trim() : null,
+        date: replayDate,
+        googleDriveId: googleDriveId.trim(),
+        googleDriveUrl: typeof googleDriveUrl === "string" ? googleDriveUrl : null,
+        videoUrl: `https://drive.google.com/file/d/${googleDriveId.trim()}/preview`,
+        thumbnail: typeof thumbnail === "string" && thumbnail ? thumbnail : null,
+        published: published === true,
       },
     });
 
-    return NextResponse.json(replay, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Live Replay created successfully",
+        data: replay,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("[REPLAYS] Create error:", error);
+    if (isDbUnavailableError(error)) {
+      return serviceUnavailable({
+        success: false,
+        message: "Gagal mencipta rakaman",
+        errorCode: "DATABASE_UNAVAILABLE",
+        error: "Gagal mencipta rakaman",
+      });
+    }
     return NextResponse.json(
-      { error: "Gagal mencipta rakaman" },
+      {
+        success: false,
+        message: "Gagal mencipta rakaman",
+        errorCode: "LIVE_REPLAY_CREATE_FAILED",
+        error: "Gagal mencipta rakaman",
+      },
       { status: 500 }
     );
   }

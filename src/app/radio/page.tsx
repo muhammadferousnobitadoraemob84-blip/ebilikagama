@@ -110,7 +110,7 @@ export default function RadioPage() {
   );
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       {/* Hero */}
       <div className="relative py-12 sm:py-16 px-4 text-center bg-gradient-to-b from-red-900/20 to-black">
         <h1 className="text-white text-2xl sm:text-4xl font-bold">{t("radio_title")}</h1>

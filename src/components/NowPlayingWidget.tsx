@@ -117,7 +117,7 @@ export default function NowPlayingWidget() {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <a
         href="/radio"
-        className="group block bg-gray-900 border border-white/10 hover:border-red-600/40 rounded-xl px-4 sm:px-5 py-3.5 transition-colors"
+        className="group block bg-white/[0.06] backdrop-blur-xl border border-white/10 hover:border-red-400/40 rounded-2xl px-4 sm:px-5 py-3.5 transition-all hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.25)]"
       >
         <div className="flex items-center gap-3 sm:gap-4">
           {/* LIVE indicator */}

@@ -115,7 +115,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -127,7 +127,7 @@ export default function SignInPage() {
         </div>
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} className="space-y-5 bg-gray-900 rounded-xl border border-white/10 p-6">
+        <form onSubmit={handleSubmit} className="space-y-5 bg-white/[0.07] backdrop-blur-2xl rounded-3xl border border-white/15 p-6 shadow-[0_16px_48px_rgba(0,0,0,0.4)]">
           {loggedOutNotice && (
             <div
               className="bg-green-600/10 border border-green-600/30 text-green-400 px-4 py-3 rounded-xl text-sm flex items-center gap-2"

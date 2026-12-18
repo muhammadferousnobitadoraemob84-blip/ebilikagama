@@ -55,9 +55,9 @@ export default function SubscribeSection() {
   };
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-b from-gray-900 to-black">
+    <section className="py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <div className="bg-gradient-to-br from-red-900/30 to-gray-900 rounded-2xl p-6 sm:p-8 border border-red-500/20">
+        <div className="bg-gradient-to-br from-red-500/15 to-white/[0.04] backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/12 shadow-[0_12px_36px_rgba(0,0,0,0.3)]">
           {/* Header */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center gap-2 bg-red-600/20 text-red-400 px-3 py-1.5 rounded-full text-xs font-medium mb-4">
@@ -100,7 +100,7 @@ export default function SubscribeSection() {
               <button
                 onClick={handleSubscribe}
                 disabled={loading}
-                className="bg-red-600 hover:bg-red-700 disabled:bg-red-800 disabled:cursor-not-allowed text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all transform hover:scale-105 flex items-center gap-2 mx-auto"
+                className="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 disabled:opacity-60 disabled:cursor-not-allowed text-white px-7 sm:px-9 py-3 sm:py-4 rounded-full border border-white/20 font-bold text-sm sm:text-base transition-all transform hover:scale-105 shadow-lg hover:shadow-red-600/30 flex items-center gap-2 mx-auto"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

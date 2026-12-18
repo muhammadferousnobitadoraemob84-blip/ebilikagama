@@ -155,7 +155,7 @@ export default function Hero({ settings = {}, translations }: HeroProps) {
       {/* Content */}
       <div className="relative z-10 text-center max-w-4xl mx-auto px-4 sm:px-6">
         <div
-          className={`inline-flex items-center gap-1.5 sm:gap-2 bg-red-600/20 border border-red-500/30 text-red-400 text-xs sm:text-sm font-medium px-3 sm:px-4 py-1.5 sm:py-2 rounded-full mb-4 sm:mb-6 backdrop-blur-sm transition-opacity duration-500 ${
+          className={`inline-flex items-center gap-1.5 sm:gap-2 bg-white/10 border border-white/20 text-red-300 text-xs sm:text-sm font-medium px-4 sm:px-5 py-1.5 sm:py-2 rounded-full mb-4 sm:mb-6 backdrop-blur-xl shadow-lg transition-opacity duration-500 ${
             greetingOverflow ? "opacity-0" : "opacity-100"
           }`}
         >
@@ -202,7 +202,7 @@ export default function Hero({ settings = {}, translations }: HeroProps) {
 
         <a
           href="#saluran-tv"
-          className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-red-600/25 transform hover:-translate-y-0.5"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 text-white font-semibold text-sm sm:text-base px-7 sm:px-9 py-3 sm:py-3.5 rounded-full border border-white/20 backdrop-blur-sm transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-red-600/30 transform hover:-translate-y-0.5"
         >
           <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" />

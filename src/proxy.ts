@@ -51,6 +51,13 @@ const PUBLIC_PATHS = [
   "/api/settings",
   "/api/channels",
   "/api/replays",
+  // API routes below enforce the admin session INSIDE the route and must
+  // always answer with JSON (401/403). Redirecting them to /sign-in made
+  // the browser fetch follow the 307 into an HTML page, which the admin
+  // forms then fed to response.json() ("JSON.parse: unexpected character").
+  "/api/google-drive/validate",
+  "/api/upload/thumbnail",
+  "/api/replays/thumbnails/status",
   "/api/radios",
   "/api/programs",
   "/api/quran-audio/public",

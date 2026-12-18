@@ -9,7 +9,7 @@ export default function SchedulePage() {
   useOpenTracking("schedule");
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
         {/* Page title */}
         <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-8">

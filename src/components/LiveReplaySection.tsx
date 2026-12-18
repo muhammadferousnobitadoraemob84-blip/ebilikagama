@@ -72,7 +72,7 @@ export default function LiveReplaySection() {
   }
 
   return (
-    <section className="py-12 sm:py-16 bg-black">
+    <section className="py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mb-8">
@@ -107,7 +107,7 @@ export default function LiveReplaySection() {
               <Link
                 key={replay.id}
                 href={`/replay/${replay.id}`}
-                className="group bg-gray-900 rounded-xl overflow-hidden border border-white/10 hover:border-red-500/50 transition-all"
+                className="group bg-white/[0.06] backdrop-blur-xl rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 transition-all hover:-translate-y-1 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
               >
                 {/* Thumbnail */}
                 <div className="relative aspect-video bg-gray-800">
@@ -182,7 +182,7 @@ export default function LiveReplaySection() {
             <div className="flex justify-center mt-8">
               <Link
                 href="/replays"
-                className="bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-colors border border-white/10 hover:border-red-500/50"
+                className="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white px-6 py-3 rounded-full font-medium text-sm transition-all border border-white/15 hover:border-white/30 hover:-translate-y-0.5"
               >
                 {t("see_more")} →
               </Link>

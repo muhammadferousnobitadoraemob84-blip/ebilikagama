@@ -466,10 +466,10 @@ export default function QuranAudioSection() {
   // ── Error state ──
   if (error === "quran_error") {
     return (
-      <section className="py-12 sm:py-16 bg-black">
+      <section className="py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader t={t} />
-          <div className="bg-gray-900 rounded-xl border border-white/10 p-8 text-center">
+          <div className="bg-white/[0.06] backdrop-blur-xl rounded-2xl border border-white/10 p-8 text-center shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
             <svg className="w-12 h-12 text-red-500/50 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -487,7 +487,7 @@ export default function QuranAudioSection() {
   }
 
   return (
-    <section className="py-12 sm:py-16 bg-black">
+    <section className="py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader t={t} />
 
@@ -500,7 +500,7 @@ export default function QuranAudioSection() {
             <select
               value={selectedSurah}
               onChange={handleSurahChange}
-              className="w-full bg-gray-900 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+              className="w-full bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-xl px-3 py-2.5 text-white text-sm focus:border-emerald-400/70 focus:outline-none cursor-pointer"
             >
               {surahs.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -516,7 +516,7 @@ export default function QuranAudioSection() {
             <select
               value={selectedQari}
               onChange={handleQariChange}
-              className="w-full bg-gray-900 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+              className="w-full bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-xl px-3 py-2.5 text-white text-sm focus:border-emerald-400/70 focus:outline-none cursor-pointer"
               disabled={reciters.length === 0}
             >
               {reciters.length === 0 ? (
@@ -533,7 +533,7 @@ export default function QuranAudioSection() {
         </div>
 
         {/* Player card */}
-        <div className="bg-gray-900 rounded-xl border border-white/10 overflow-hidden">
+        <div className="bg-white/[0.06] backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
           {/* Status bar */}
           <div className="px-4 sm:px-5 py-4 border-b border-white/10">
             <p className="text-emerald-400 text-lg sm:text-xl font-arabic leading-relaxed text-center">

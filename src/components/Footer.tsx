@@ -37,7 +37,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-black/80 border-t border-white/10 mt-12 sm:mt-20">
+    <footer className="bg-white/[0.03] backdrop-blur-xl border-t border-white/10 mt-12 sm:mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
           {/* Brand */}
@@ -81,7 +81,7 @@ export default function Footer() {
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition-colors"
+                    className="w-9 h-9 sm:w-10 sm:h-10 bg-white/5 hover:bg-white/15 backdrop-blur-md border border-white/10 hover:border-white/25 rounded-xl flex items-center justify-center transition-all hover:-translate-y-0.5"
                     aria-label={social.label}
                     title={social.label}
                   >

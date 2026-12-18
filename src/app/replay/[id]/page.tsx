@@ -55,7 +55,7 @@ export default function ReplayPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="w-12 h-12 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -63,7 +63,7 @@ export default function ReplayPage() {
 
   if (error || !replay) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center px-4">
+      <div className="min-h-screen text-white flex items-center justify-center px-4">
         <div className="text-center">
           <h1 className="text-xl sm:text-2xl font-bold mb-4">{t("replay_not_found_title")}</h1>
           <p className="text-gray-400 mb-6">{error || t("replay_not_found_desc")}</p>
@@ -79,7 +79,7 @@ export default function ReplayPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white">
       {/* Back Button — same as Channel page */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <Link

@@ -24,12 +24,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size (max 5MB for thumbnails)
-    const maxSize = 5 * 1024 * 1024;
+    // Validate file size. Kept at 3MB (not 5MB) because this image is
+    // returned base64-encoded and then embedded in the replay JSON body;
+    // Vercel rejects request bodies over 4.5 MB with a plain-text 413 that
+    // JSON.parse cannot read. 3MB raw ≈ 4MB base64 stays under that cap.
+    const maxSize = 3 * 1024 * 1024;
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: "Thumbnail too large. Maximum size is 5MB." },
-        { status: 400 }
+        { error: "Thumbnail too large. Maximum size is 3MB." },
+        { status: 413 }
       );
     }
 

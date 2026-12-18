@@ -325,7 +325,7 @@ export default function Header() {
   const siteName = settings.site_name || "eBilikAgamaTV";
 
   return (
-    <header className="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b border-white/10">
+    <header className="sticky top-0 z-50 bg-black/40 backdrop-blur-2xl border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.25)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
@@ -399,14 +399,14 @@ export default function Header() {
                   </svg>
                 </button>
                 {searchOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[85vw] bg-gray-900 border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden">
+                  <div className="absolute right-0 top-full mt-2 w-80 max-w-[85vw] bg-black/50 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden">
                     <div className="p-3 border-b border-white/10">
                       <input
                         autoFocus
                         value={searchQ}
                         onChange={(e) => runSearch(e.target.value)}
                         placeholder={t("gs_placeholder")}
-                        className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-red-500 placeholder-gray-500"
+                        className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-red-400/70 placeholder-gray-500"
                       />
                     </div>
                     <div className="max-h-80 overflow-y-auto">
@@ -489,7 +489,7 @@ export default function Header() {
 
                 {menuOpen && (
                   <div
-                    className="absolute right-0 top-full mt-2 w-56 bg-gray-900 border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 top-full mt-2 w-56 bg-black/50 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden"
                     role="menu"
                   >
                     <div className="px-4 py-3 border-b border-white/10">
@@ -713,7 +713,7 @@ export default function Header() {
           onClick={() => !loggingOut && setConfirmOpen(false)}
         >
           <div
-            className="bg-gray-900 border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-6"
+            className="bg-white/[0.07] backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl w-full max-w-sm p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-white text-lg font-semibold">{t("sign_out")}</h3>

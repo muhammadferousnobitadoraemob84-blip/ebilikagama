@@ -26,7 +26,7 @@ export default function ChannelCard({ channel }: { channel: Channel }) {
   return (
     <Link
       href={`/channels/${channel.id}`}
-      className="group block relative overflow-hidden rounded-lg sm:rounded-xl bg-gray-900 border border-white/5 hover:border-white/20 transition-all duration-300"
+      className="channel-card group block relative overflow-hidden rounded-2xl bg-white/[0.06] backdrop-blur-xl border border-white/10 hover:border-white/25 transition-all duration-300 shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
     >
       {/* Thumbnail */}
       <div className="relative aspect-video overflow-hidden">
@@ -55,10 +55,10 @@ export default function ChannelCard({ channel }: { channel: Channel }) {
 
         {/* Status Badge — ONLINE / OFFLINE */}
         <div
-          className={`absolute top-2 left-2 sm:top-3 sm:left-3 text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-[3px] rounded shadow-md ${
+          className={`absolute top-2 left-2 sm:top-3 sm:left-3 text-white text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-lg backdrop-blur-md border ${
             isLive
-              ? "bg-green-600"
-              : "bg-red-600"
+              ? "bg-emerald-500/80 border-emerald-300/40"
+              : "bg-red-500/70 border-red-300/40"
           }`}
           role="status"
           aria-label={isLive ? "Channel is online" : "Channel is offline"}
@@ -68,7 +68,7 @@ export default function ChannelCard({ channel }: { channel: Channel }) {
 
         {/* Hover Overlay — desktop only */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 sm:p-4">
-          <span className="text-white text-xs sm:text-sm font-medium bg-red-600 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg transform translate-y-2 sm:group-hover:translate-y-0 transition-transform duration-300">
+          <span className="text-white text-xs sm:text-sm font-medium bg-red-500/80 backdrop-blur-md border border-white/20 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-lg transform translate-y-2 sm:group-hover:translate-y-0 transition-transform duration-300">
             {t("watch_now")}
           </span>
         </div>

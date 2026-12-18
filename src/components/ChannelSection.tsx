@@ -26,7 +26,7 @@ export default function ChannelSection({ title, channels, id }: ChannelSectionPr
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Title */}
         <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-6">
-          <div className="w-1 h-6 sm:h-8 bg-red-600 rounded-full" />
+          <div className="w-1.5 h-6 sm:h-8 bg-gradient-to-b from-emerald-400 via-red-500 to-red-600 rounded-full shadow-[0_0_12px_rgba(239,68,68,0.5)]" />
           <h2 className="text-white text-lg sm:text-xl md:text-2xl font-bold tracking-tight">
             {title}
           </h2>

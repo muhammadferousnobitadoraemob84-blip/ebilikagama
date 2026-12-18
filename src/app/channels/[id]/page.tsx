@@ -158,7 +158,7 @@ export default function ChannelPage() {
   const isChecking = liveStatus === "checking";
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       {/* Back Button */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <Link

@@ -18,6 +18,81 @@ interface Replay {
   createdAt: string;
 }
 
+// ── Safe API response reader ─────────────────────────────────────────
+// The server can answer with non-JSON bodies: HTML from an auth redirect
+// (/sign-in), Vercel's plain-text 413 when the payload exceeds 4.5 MB, or
+// a proxy error page. Calling response.json() on those threw
+// "JSON.parse: unexpected character at line 1 column 1 of the JSON data"
+// and surfaced the raw parser error inside the modal. Read the body as
+// text first, only parse when Content-Type says JSON, and map every
+// failure to a readable message.
+type ApiResult<T> =
+  | { ok: true; status: number; data: T }
+  | { ok: false; status: number; message: string };
+
+function readableStatusError(status: number, fallback: string): string {
+  if (status === 401 || status === 403) return "Akses ditolak. Sila log masuk semula.";
+  if (status === 404) return "Rakaman tidak ditemui.";
+  if (status === 409) return "Rakaman ini sudah wujud.";
+  if (status === 413) return "Data terlalu besar untuk dihantar. Saiz thumbnail maksimum ialah 3 MB.";
+  if (status >= 500) return "Ralat pelayan dalaman. Sila cuba lagi.";
+  return fallback;
+}
+
+async function readApiResponse<T>(res: Response, fallback: string): Promise<ApiResult<T>> {
+  // A fetch that followed a redirect into the sign-in page means the session ended.
+  if (res.url && res.url.includes("/sign-in")) {
+    return { ok: false, status: res.status, message: "Sesi anda telah tamat. Sila log masuk semula." };
+  }
+
+  const contentType = res.headers.get("content-type") || "";
+  let data: T | null = null;
+
+  if (contentType.includes("application/json")) {
+    try {
+      data = (await res.json()) as T;
+    } catch {
+      data = null;
+    }
+  } else {
+    // HTML / plain text — consume the body but never JSON.parse it.
+    try {
+      await res.text();
+    } catch {
+      // Ignore an unreadable body; status handling below still applies.
+    }
+  }
+
+  if (res.ok && data !== null) {
+    return { ok: true, status: res.status, data };
+  }
+
+  const body = data as { message?: unknown; error?: unknown } | null;
+  const serverMessage =
+    typeof body?.message === "string" && body.message.trim()
+      ? body.message
+      : typeof body?.error === "string" && body.error.trim()
+        ? body.error
+        : "";
+
+  if (res.status === 401 || res.status === 403) {
+    return { ok: false, status: res.status, message: "Akses ditolak. Sila log masuk semula." };
+  }
+  if (res.ok) {
+    // 2xx but not usable JSON (e.g. an HTML page after a redirect).
+    return {
+      ok: false,
+      status: res.status,
+      message: "Server mengembalikan respons yang tidak dijangka. Sila cuba lagi.",
+    };
+  }
+  return {
+    ok: false,
+    status: res.status,
+    message: serverMessage || readableStatusError(res.status, fallback),
+  };
+}
+
 export default function AdminReplaysPage() {
   const [replays, setReplays] = useState<Replay[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,12 +126,14 @@ export default function AdminReplaysPage() {
   const fetchReplays = async () => {
     try {
       const res = await fetch("/api/replays?all=true");
-      if (res.ok) {
-        const data = await res.json();
-        setReplays(data);
+      const parsed = await readApiResponse<Replay[]>(res, "Gagal memuatkan senarai rakaman.");
+      if (parsed.ok) {
+        setReplays(parsed.data);
+      } else if (parsed.status === 401 || parsed.status === 403) {
+        setError(parsed.message);
       }
     } catch {
-      // Ignore error
+      // Ignore transient list errors; the page still renders.
     } finally {
       setLoading(false);
     }
@@ -109,12 +186,23 @@ export default function AdminReplaysPage() {
         body: JSON.stringify({ link: googleDriveLink, fileId }),
       });
 
-      const data = await res.json();
+      const parsed = await readApiResponse<{ valid?: boolean; message?: string }>(
+        res,
+        "Gagal menyemak video. Sila cuba lagi."
+      );
+
+      if (!parsed.ok) {
+        // Session/permission/server problem: show it readably and keep the link.
+        setValidationResult({ valid: false, fileId, message: parsed.message });
+        return;
+      }
 
       setValidationResult({
-        valid: data.valid,
+        valid: parsed.data.valid === true,
         fileId,
-        message: data.message,
+        message:
+          parsed.data.message ||
+          (parsed.data.valid ? "✓ Video sah." : "Video tidak sah. Sila semak link."),
       });
     } catch {
       setValidationResult({
@@ -132,9 +220,13 @@ export default function AdminReplaysPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const maxSize = 5 * 1024 * 1024;
+    // Vercel caps request bodies at 4.5 MB. The image travels base64-encoded
+    // inside the replay JSON (base64 adds ~33%), so a 5 MB file could never be
+    // saved: the edge answered 413 in plain text and the form surfaced the raw
+    // JSON parser error. 3 MB raw ≈ 4 MB base64 stays safely under the cap.
+    const maxSize = 3 * 1024 * 1024;
     if (file.size > maxSize) {
-      setError("Gambar terlalu besar. Saiz maksimum ialah 5 MB.");
+      setError("Gambar terlalu besar. Saiz maksimum ialah 3 MB.");
       return;
     }
 
@@ -146,7 +238,8 @@ export default function AdminReplaysPage() {
     reader.readAsDataURL(file);
   };
 
-  // Upload thumbnail
+  // Upload thumbnail. Throws a readable error on failure so a selected
+  // thumbnail can never be silently dropped from the saved replay.
   const uploadThumbnail = async (): Promise<string | null> => {
     if (!thumbnailFile) return thumbnailUrl;
 
@@ -158,12 +251,17 @@ export default function AdminReplaysPage() {
       body: formData,
     });
 
-    if (res.ok) {
-      const data = await res.json();
-      return data.thumbnailUrl;
+    const parsed = await readApiResponse<{ thumbnailUrl?: string }>(
+      res,
+      "Gagal memuat naik thumbnail. Sila cuba lagi."
+    );
+
+    if (!parsed.ok) throw new Error(parsed.message);
+    if (!parsed.data.thumbnailUrl) {
+      throw new Error("Gagal memuat naik thumbnail. Sila cuba lagi.");
     }
 
-    return null;
+    return parsed.data.thumbnailUrl;
   };
 
   // Save replay
@@ -231,9 +329,16 @@ export default function AdminReplaysPage() {
         });
       }
 
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || "Gagal menyimpan rakaman");
+      // Never response.json() blindly: a Vercel 413 arrives as plain text and
+      // a session redirect arrives as HTML — both used to surface the raw
+      // "JSON.parse: unexpected character" error inside this modal.
+      const parsed = await readApiResponse<{ message?: string; error?: string }>(
+        res,
+        "Gagal menyimpan rakaman"
+      );
+      if (!parsed.ok) {
+        // Keep every entered field; only the readable message is shown.
+        throw new Error(parsed.message);
       }
 
       // Reset form
@@ -296,6 +401,9 @@ export default function AdminReplaysPage() {
       if (res.ok) {
         fetchReplays();
         setSuccess("Rakaman berjaya dipadam.");
+      } else {
+        const parsed = await readApiResponse(res, "Gagal memadam rakaman.");
+        setError(parsed.ok ? "Gagal memadam rakaman." : parsed.message);
       }
     } catch {
       // Ignore error
@@ -339,6 +447,9 @@ export default function AdminReplaysPage() {
 
       if (res.ok) {
         fetchReplays();
+      } else {
+        const parsed = await readApiResponse(res, "Gagal mengemas kini status rakaman.");
+        setError(parsed.ok ? "Gagal mengemas kini status rakaman." : parsed.message);
       }
     } catch {
       // Ignore error
@@ -535,6 +646,9 @@ export default function AdminReplaysPage() {
                 {/* Thumbnail */}
                 <div>
                   <label className="block text-sm font-medium mb-2">Thumbnail (pilihan)</label>
+                  <p className="text-xs text-gray-500 mb-2">
+                    Format: JPG, PNG atau WebP. Saiz maksimum 3 MB.
+                  </p>
                   <div className="border-2 border-dashed border-gray-700 rounded-lg p-4 text-center hover:border-red-500 transition-colors">
                     <input
                       type="file"

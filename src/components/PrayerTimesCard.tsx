@@ -92,7 +92,7 @@ export default function PrayerTimesCard() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div className="bg-gray-900 border border-white/10 rounded-xl px-4 sm:px-5 py-4">
+      <div className="bg-white/[0.06] backdrop-blur-xl border border-white/10 rounded-2xl px-4 sm:px-5 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
         {/* Header: title + zone badge */}
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-baseline gap-2 flex-wrap">
