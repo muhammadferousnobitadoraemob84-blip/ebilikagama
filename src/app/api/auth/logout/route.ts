@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken, revokeUserSessions, SESSION_COOKIE } from "@/lib/auth";
+import { revokeUserSessions, SESSION_COOKIE, getJwtSecretBytes } from "@/lib/auth";
 import { ensureDatabase } from "@/lib/db-init";
 import { prisma } from "@/lib/prisma";
 
@@ -21,9 +21,7 @@ export async function POST(request: NextRequest) {
     // revocation is idempotent and the version bump does the real work.
     try {
       const { payload } = await import("jose").then((m) =>
-        m.jwtVerify(token, new TextEncoder().encode(
-          process.env.JWT_SECRET || "freebuff-stream-secret-key-change-in-production"
-        ))
+        m.jwtVerify(token, getJwtSecretBytes())
       );
       userId = typeof payload.userId === "string" ? payload.userId : undefined;
     } catch {

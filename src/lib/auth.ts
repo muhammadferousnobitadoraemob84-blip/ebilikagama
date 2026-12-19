@@ -3,9 +3,23 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/prisma";
 
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "freebuff-stream-secret-key-change-in-production"
-);
+// JWT signing key. MUST come from the environment — there is deliberately NO
+// insecure fallback. A public default secret (as previously hardcoded) lets
+// anyone forge a valid admin/owner token, so a missing/weak key now fails
+// CLOSED (throws at startup) instead of silently signing with a known value.
+const JWT_SECRET_RAW = process.env.JWT_SECRET;
+if (!JWT_SECRET_RAW || JWT_SECRET_RAW.length < 16) {
+  throw new Error(
+    "JWT_SECRET environment variable is required (minimum 16 characters). " +
+      "Set it in Vercel → Settings → Environment Variables for all environments."
+  );
+}
+const SECRET = new TextEncoder().encode(JWT_SECRET_RAW);
+
+/** Validated JWT key bytes, for other server (Node runtime) modules to reuse. */
+export function getJwtSecretBytes(): Uint8Array {
+  return SECRET;
+}
 
 export interface SessionPayload {
   userId: string;

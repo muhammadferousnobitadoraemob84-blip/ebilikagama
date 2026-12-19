@@ -1,10 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma, withRetry } from "@/lib/prisma";
 import { ensureDatabase } from "@/lib/db-init";
+import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  // The verbose diagnostics below expose internal details (table names, user
+  // counts, owner username, DB host, env-var names, pg version) and must NOT be
+  // public. Admin session required; everyone else gets a minimal heartbeat.
+  // (The lightweight, status-only /api/health/db stays public for the sign-in
+  // outage banner.)
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json(
+      { status: "ok", timestamp: new Date().toISOString() },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const checks: Record<string, { status: string; detail?: string }> = {};
 
   // Auto-initialize if needed

@@ -2,9 +2,16 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "freebuff-stream-secret-key-change-in-production"
-);
+// Edge-runtime JWT key. Required — no insecure fallback. A public default
+// secret would let anyone forge an admin session, so this fails CLOSED if the
+// environment variable is missing or too short.
+const JWT_SECRET_RAW = process.env.JWT_SECRET;
+if (!JWT_SECRET_RAW || JWT_SECRET_RAW.length < 16) {
+  throw new Error(
+    "JWT_SECRET environment variable is required (minimum 16 characters)."
+  );
+}
+const JWT_SECRET = new TextEncoder().encode(JWT_SECRET_RAW);
 
 /** Edge-safe session verify: returns the role when the JWT is valid. */
 async function getEdgeSessionRole(
@@ -33,6 +40,7 @@ async function getEdgeSessionRole(
 
 // Publicly reachable paths without a session
 const PUBLIC_PATHS = [
+  "/", // public landing page (front door) — the gated portal lives at /watch
   "/sign-in",
   "/admin/login",
   "/blocked",
@@ -77,6 +85,7 @@ const PUBLIC_PATHS = [
 
 // Geo-block exemptions (checked before the auth gate; admin has its own auth)
 const GEO_EXEMPT_PREFIXES = [
+  "/", // public landing is reachable worldwide; the portal (/watch) stays MY-only
   "/admin",
   "/api",
   "/blocked",
@@ -131,13 +140,15 @@ export async function proxy(request: NextRequest) {
     path !== "/admin/login";
   if (isAdminPage) {
     if (!role) {
-      const loginUrl = new URL("/sign-in", request.url);
+      // Admin pages have their own branded entrance — send unauthenticated
+      // visitors there rather than to the public sign-in page.
+      const loginUrl = new URL("/admin/login", request.url);
       loginUrl.searchParams.set("redirect", path);
       return NextResponse.redirect(loginUrl);
     }
     if (role !== "admin" && role !== "owner") {
-      // Authenticated normal user: no admin access, send to homepage.
-      return NextResponse.redirect(new URL("/?denied=admin", request.url));
+      // Authenticated normal user: no admin access, send to the TV portal.
+      return NextResponse.redirect(new URL("/watch?denied=admin", request.url));
     }
     return NextResponse.next();
   }

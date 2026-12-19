@@ -543,19 +543,31 @@ async function seedData() {
   // Seed owner account
   const existingOwner = await prisma.user.findFirst({ where: { role: "owner" } });
   if (!existingOwner) {
-    // Use bcryptjs to hash password
-    const bcrypt = await import("bcryptjs");
-    const passwordHash = await bcrypt.hash("MuhammadFerous40*****", 10);
-    await prisma.user.create({
-      data: {
-        username: "muhammadferousmsa",
-        fullName: "Muhammad Ferous",
-        passwordHash,
-        role: "owner",
-        active: true,
-      },
-    });
-    console.log("[DB-INIT] Owner account created.");
+    // Owner credentials are NEVER hardcoded. Provide them via environment at
+    // first-seed only; if absent, skip creating the owner (safer than seeding a
+    // known password). An existing deployment already has its owner, so this
+    // branch does not run in production.
+    const ownerUsername = process.env.OWNER_INITIAL_USERNAME;
+    const ownerPassword = process.env.OWNER_INITIAL_PASSWORD;
+    if (ownerUsername && ownerPassword && ownerPassword.length >= 8) {
+      const bcrypt = await import("bcryptjs");
+      const passwordHash = await bcrypt.hash(ownerPassword, 10);
+      await prisma.user.create({
+        data: {
+          username: ownerUsername,
+          fullName: process.env.OWNER_INITIAL_FULLNAME || ownerUsername,
+          passwordHash,
+          role: "owner",
+          active: true,
+        },
+      });
+      console.log("[DB-INIT] Owner account created from environment variables.");
+    } else {
+      console.warn(
+        "[DB-INIT] No owner account and OWNER_INITIAL_USERNAME/OWNER_INITIAL_PASSWORD not set — skipping owner seed. " +
+          "Set these env vars once to bootstrap the owner, then remove them."
+      );
+    }
   }
 
   // Seed channels
