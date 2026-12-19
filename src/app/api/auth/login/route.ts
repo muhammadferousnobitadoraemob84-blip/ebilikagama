@@ -3,6 +3,7 @@ import { prisma, withRetry } from "@/lib/prisma";
 import { createToken } from "@/lib/auth";
 import { ensureDatabase, getDbFatalError } from "@/lib/db-init";
 import bcrypt from "bcryptjs";
+import { getClientIp, loginRateCheck, loginRecordFailure, loginRecordSuccess } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Username dan kata laluan diperlukan" },
         { status: 400 }
+      );
+    }
+
+    // ── Brute-force throttle (C2) ───────────────────────────────────────
+    // Reject early when this IP / IP+username has failed too often recently.
+    const clientIp = getClientIp(request.headers);
+    const rate = loginRateCheck(clientIp, String(username));
+    if (rate.limited) {
+      return NextResponse.json(
+        {
+          error:
+            "Terlalu banyak percubaan log masuk. Sila cuba lagi sebentar.",
+          errorCode: "RATE_LIMITED",
+        },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
       );
     }
 
@@ -91,6 +107,8 @@ export async function POST(request: NextRequest) {
 
     // Generic error — never reveal whether the username exists.
     if (!user) {
+      loginRecordFailure(clientIp, String(username));
+      await new Promise((r) => setTimeout(r, 600)); // slow down guessing
       return NextResponse.json(
         { error: "Username atau kata laluan salah" },
         { status: 401 }
@@ -119,6 +137,8 @@ export async function POST(request: NextRequest) {
     console.log(`[LOGIN] verify ${tVerify}ms valid=${valid}`);
 
     if (!valid) {
+      loginRecordFailure(clientIp, String(username));
+      await new Promise((r) => setTimeout(r, 600)); // slow down guessing
       return NextResponse.json(
         { error: "Username atau kata laluan salah" },
         { status: 401 }
@@ -191,6 +211,9 @@ export async function POST(request: NextRequest) {
         e instanceof Error ? e.message : e
       );
     }
+
+    // Successful auth — clear this IP+username's failure counter.
+    loginRecordSuccess(clientIp, String(username));
 
     const response = NextResponse.json({
       success: true,

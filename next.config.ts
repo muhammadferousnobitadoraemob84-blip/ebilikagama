@@ -4,6 +4,22 @@ const nextConfig: NextConfig = {
   // Allow Twitch embed domains
   async headers() {
     const headers = [
+      {
+        // Baseline security headers for every response (D1). A full
+        // Content-Security-Policy is intentionally omitted here — it must be
+        // tested against the Twitch / YouTube / Google Drive embeds and Next's
+        // inline scripts before enabling, or it will break the players.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+          },
+        ],
+      },
       // Cache static assets aggressively — PRODUCTION ONLY. In dev, Turbopack
       // serves stable (non-hashed) chunk URLs; marking them `immutable` pins a
       // stale bundle in the browser and code changes appear to never load.
