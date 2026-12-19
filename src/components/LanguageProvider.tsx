@@ -24,21 +24,50 @@ export function useLanguage() {
   return useContext(LanguageContext);
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(DEFAULT_LANGUAGE);
+function isLanguage(v: string | null | undefined): v is Language {
+  return v === "en" || v === "bm" || v === "zh";
+}
+
+function readLangCookie(): Language | null {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)ebilikagama-lang=([^;]+)/);
+    const v = m ? decodeURIComponent(m[1]) : null;
+    return isLanguage(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function LanguageProvider({
+  children,
+  initialLanguage,
+}: {
+  children: React.ReactNode;
+  initialLanguage?: Language;
+}) {
+  // Initialise from the server-provided language (read from the cookie in the
+  // root layout) so the first paint is already correct — no English flash for
+  // BM/ZH users.
+  const [language, setLanguageState] = useState<Language>(
+    initialLanguage ?? DEFAULT_LANGUAGE
+  );
   const [mounted, setMounted] = useState(false);
 
-  // Load from localStorage on mount
+  // Reconcile with client storage on mount: cookie first, then localStorage
+  // (covers visitors whose cookie was not present during SSR).
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved && ["en", "bm", "zh"].includes(saved)) {
-        setLanguageState(saved as Language);
+    let chosen: Language | null = readLangCookie();
+    if (!chosen) {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (isLanguage(saved)) chosen = saved;
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
     }
+    if (chosen && chosen !== language) setLanguageState(chosen);
     setMounted(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Update html lang attribute when language changes
@@ -52,6 +81,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLanguageState(lang);
     try {
       localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // ignore
+    }
+    try {
+      // Persist in a cookie too so the server (root layout) can render the
+      // correct language on the next navigation. 1 year, path=/, lax.
+      document.cookie = `${STORAGE_KEY}=${lang}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       // ignore
     }

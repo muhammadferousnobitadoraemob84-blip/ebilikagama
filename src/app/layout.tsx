@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { cookies } from "next/headers";
 import LayoutShell from "@/components/LayoutShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import type { Language } from "@/lib/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,9 +50,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Read the saved language from the cookie so SSR renders in the correct
+  // language (removes the English flash for BM/ZH users on first paint).
+  const cookieLang = (await cookies()).get("ebilikagama-lang")?.value;
+  const lang: Language =
+    cookieLang === "bm" || cookieLang === "zh" || cookieLang === "en"
+      ? cookieLang
+      : "en";
+  const htmlLang = lang === "bm" ? "ms" : lang;
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={htmlLang} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <link rel="apple-touch-icon" href="/icon-192.png" />
         {/* DNS prefetch for external services */}
@@ -66,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-black text-white">
-        <LanguageProvider>
+        <LanguageProvider initialLanguage={lang}>
           <LayoutShell>{children}</LayoutShell>
         </LanguageProvider>
       </body>
