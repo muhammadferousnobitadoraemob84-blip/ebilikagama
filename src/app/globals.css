@@ -63,6 +63,42 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+/* Slow, gentle hero background zoom (Ken Burns) for an alive, premium feel. */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
+.hero-zoom {
+  animation: hero-zoom 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Soft entrance for hero content. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom,
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
 /* Custom scrollbar — translucent to match the glass theme */
 ::-webkit-scrollbar {
   width: 10px;
