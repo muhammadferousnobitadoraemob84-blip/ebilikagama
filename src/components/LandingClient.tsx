@@ -158,30 +158,50 @@ function StarMotif({ className = "" }: { className?: string }) {
   );
 }
 
+/* A centred gold divider: a thin rule flanking a small star motif.
+   Used above section headings for a premium, deliberate rhythm. */
+function GoldDivider({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-center justify-center gap-3 ${className}`}>
+      <span className="gold-rule h-px w-10 sm:w-14" />
+      <StarMotif className="w-4 h-4 text-amber-300/70" />
+      <span className="gold-rule h-px w-10 sm:w-14" />
+    </div>
+  );
+}
+
 function Feature({
   icon,
   title,
   desc,
   href,
+  index,
 }: {
   icon: React.ReactNode;
   title: string;
   desc: string;
   href: string;
+  index: string;
 }) {
   return (
     <Link
       href={href}
-      className="glass-card group flex flex-col gap-4 p-6 sm:p-7 no-underline"
+      className="premium-card group flex flex-col gap-4 p-6 sm:p-7 no-underline"
     >
-      <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-emerald-700/10 border border-emerald-400/25 flex items-center justify-center text-emerald-300 group-hover:text-emerald-200 transition-colors">
+      {/* Faint premium index numeral in the corner */}
+      <span className="pointer-events-none absolute top-4 right-6 text-5xl font-extrabold tracking-tight text-white/[0.055] group-hover:text-emerald-300/10 transition-colors select-none">
+        {index}
+      </span>
+      <span className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-emerald-700/10 border border-emerald-400/25 flex items-center justify-center text-emerald-300 transition-all duration-300 group-hover:text-emerald-100 group-hover:border-amber-300/40 group-hover:shadow-[0_0_22px_rgba(16,185,129,0.28)]">
         {icon}
       </span>
-      <div>
-        <h3 className="text-white font-semibold text-lg mb-1.5">{title}</h3>
+      <div className="relative">
+        <h3 className="text-white font-semibold text-lg mb-1.5 group-hover:text-emerald-50 transition-colors">
+          {title}
+        </h3>
         <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
       </div>
-      <span className="mt-auto inline-flex items-center gap-1.5 text-emerald-300/80 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+      <span className="relative mt-auto inline-flex items-center gap-1.5 text-amber-200/90 text-sm font-medium opacity-0 translate-x-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
         </svg>
@@ -217,6 +237,7 @@ export default function LandingClient() {
 
   const features = [
     {
+      index: "01",
       href: "/watch#saluran-tv",
       title: c.f_tv_title,
       desc: c.f_tv_desc,
@@ -229,6 +250,7 @@ export default function LandingClient() {
       ),
     },
     {
+      index: "02",
       href: "/radio",
       title: c.f_radio_title,
       desc: c.f_radio_desc,
@@ -241,6 +263,7 @@ export default function LandingClient() {
       ),
     },
     {
+      index: "03",
       href: "/watch",
       title: c.f_prayer_title,
       desc: c.f_prayer_desc,
@@ -252,6 +275,7 @@ export default function LandingClient() {
       ),
     },
     {
+      index: "04",
       href: "/watch",
       title: c.f_quran_title,
       desc: c.f_quran_desc,
@@ -263,6 +287,7 @@ export default function LandingClient() {
       ),
     },
     {
+      index: "05",
       href: "/replays",
       title: c.f_replay_title,
       desc: c.f_replay_desc,
@@ -275,6 +300,7 @@ export default function LandingClient() {
       ),
     },
     {
+      index: "06",
       href: "/schedule",
       title: c.f_schedule_title,
       desc: c.f_schedule_desc,
@@ -290,6 +316,9 @@ export default function LandingClient() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Thin premium tri-colour accent rule at the very top */}
+      <div className="accent-bar fixed inset-x-0 top-0 h-[3px] z-[60]" aria-hidden />
+
       {/* ───────── Navigation ───────── */}
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
@@ -372,17 +401,24 @@ export default function LandingClient() {
             </div>
           )}
 
-          {/* Decorative motifs */}
-          <StarMotif className="pointer-events-none absolute -top-10 -right-10 w-72 h-72 text-emerald-400/10 hidden sm:block" />
-          <StarMotif className="pointer-events-none absolute bottom-10 -left-16 w-80 h-80 text-red-400/10 hidden lg:block" />
+          {/* Decorative motifs — gently floating */}
+          <StarMotif className="animate-float pointer-events-none absolute -top-10 -right-10 w-72 h-72 text-emerald-400/10 hidden sm:block" />
+          <StarMotif className="animate-float pointer-events-none absolute bottom-10 -left-16 w-80 h-80 text-amber-300/10 hidden lg:block [animation-delay:-4s]" />
           <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[46rem] h-[46rem] max-w-[90vw] rounded-full bg-emerald-500/5 blur-3xl" />
+          {/* Soft gold halo behind the title for a premium glow */}
+          <div className="pointer-events-none absolute top-28 left-1/2 -translate-x-1/2 w-[34rem] max-w-[85vw] h-40 rounded-full bg-amber-300/10 blur-[90px]" />
 
           <div className="animate-fade-up relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-20 sm:pt-28 sm:pb-28 text-center">
-            <p className="font-arabic text-3xl sm:text-4xl text-amber-200/80 mb-6 select-none" dir="rtl">
+            <p
+              className="font-arabic text-3xl sm:text-4xl text-gold mb-4 select-none [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]"
+              dir="rtl"
+            >
               {c.greeting}
             </p>
 
-            <div className="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-emerald-200 text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full mb-7 backdrop-blur-xl">
+            <GoldDivider className="mb-7" />
+
+            <div className="inline-flex items-center gap-2 bg-white/5 border border-amber-200/20 text-emerald-100 text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full mb-7 backdrop-blur-xl shadow-[0_0_20px_rgba(246,221,151,0.08)]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               {c.hero_badge}
             </div>
@@ -420,11 +456,11 @@ export default function LandingClient() {
                 { k: "5", v: c.stat_prayer },
                 { k: "24/7", v: c.stat_radio },
               ].map((s, i) => (
-                <div key={i} className="glass rounded-2xl px-5 py-5">
-                  <div className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-br from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                <div key={i} className="premium-card px-5 py-5 text-center">
+                  <div className="text-gold text-3xl sm:text-4xl font-extrabold tracking-tight">
                     {s.k}
                   </div>
-                  <div className="text-gray-400 text-sm mt-1">{s.v}</div>
+                  <div className="text-gray-300/70 text-sm mt-1.5">{s.v}</div>
                 </div>
               ))}
             </div>
@@ -434,7 +470,8 @@ export default function LandingClient() {
         {/* ───────── Features ───────── */}
         <section id="features" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20">
           <div className="text-center mb-12 sm:mb-16">
-            <p className="text-emerald-300/80 text-sm font-semibold tracking-wide uppercase mb-3">
+            <GoldDivider className="mb-4" />
+            <p className="text-amber-200/80 text-sm font-semibold tracking-[0.2em] uppercase mb-3">
               {c.features_kicker}
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -451,9 +488,9 @@ export default function LandingClient() {
 
         {/* ───────── About ───────── */}
         <section id="about" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 scroll-mt-20">
-          <div className="glass-card overflow-hidden grid grid-cols-1 lg:grid-cols-5 gap-8 p-8 sm:p-12">
+          <div className="premium-card grid grid-cols-1 lg:grid-cols-5 gap-8 p-8 sm:p-12">
             <div className="lg:col-span-3">
-              <p className="text-emerald-300/80 text-sm font-semibold tracking-wide uppercase mb-3">
+              <p className="text-amber-200/80 text-sm font-semibold tracking-[0.2em] uppercase mb-3">
                 {c.about_kicker}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-5 leading-snug">
@@ -462,9 +499,9 @@ export default function LandingClient() {
               <p className="text-gray-300/90 text-base leading-relaxed">{c.about_body}</p>
             </div>
             <div className="lg:col-span-2 flex items-center justify-center">
-              <div className="relative w-48 h-48 sm:w-56 sm:h-56">
+              <div className="animate-float relative w-48 h-48 sm:w-56 sm:h-56">
                 <StarMotif className="absolute inset-0 w-full h-full text-emerald-300/30" />
-                <StarMotif className="absolute inset-0 w-full h-full text-amber-200/20 rotate-[22deg] scale-90" />
+                <StarMotif className="absolute inset-0 w-full h-full text-amber-200/25 rotate-[22deg] scale-90" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span className="font-arabic text-5xl text-emerald-200/70" dir="rtl">
                     ۝
@@ -477,8 +514,9 @@ export default function LandingClient() {
 
         {/* ───────── CTA band ───────── */}
         <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-600/20 via-emerald-800/10 to-red-700/15 px-6 py-12 sm:px-12 sm:py-16 text-center backdrop-blur-xl">
-            <StarMotif className="pointer-events-none absolute -top-8 -right-8 w-48 h-48 text-white/5" />
+          <div className="sheen-sweep relative overflow-hidden rounded-3xl border border-amber-200/20 bg-gradient-to-br from-emerald-600/25 via-emerald-800/10 to-red-700/15 px-6 py-12 sm:px-12 sm:py-16 text-center backdrop-blur-xl shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+            <StarMotif className="animate-float pointer-events-none absolute -top-8 -right-8 w-48 h-48 text-amber-200/10" />
+            <StarMotif className="animate-float pointer-events-none absolute -bottom-10 -left-10 w-44 h-44 text-emerald-300/10 [animation-delay:-5s]" />
             <h2 className="relative text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
               {c.cta_title}
             </h2>
@@ -487,7 +525,7 @@ export default function LandingClient() {
             </p>
             <Link
               href="/watch"
-              className="relative inline-flex items-center justify-center gap-2 bg-white text-emerald-900 font-bold text-base px-8 py-3.5 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-0.5"
+              className="relative z-10 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-white to-amber-50 text-emerald-900 font-bold text-base px-8 py-3.5 rounded-full shadow-xl ring-1 ring-amber-200/40 hover:shadow-2xl hover:ring-amber-300/60 transition-all duration-300 hover:-translate-y-0.5"
             >
               {c.cta_button}
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

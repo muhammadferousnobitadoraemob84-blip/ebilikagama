@@ -99,6 +99,126 @@ body {
   }
 }
 
+/* ===== Premium accents (emerald + gold, an Islamic palette) ===== */
+:root {
+  --gold-1: #f6dd97;
+  --gold-2: #cf9f45;
+}
+
+/* Gold gradient text — for numerals and premium accents. */
+.text-gold {
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin tri-colour accent rule pinned to the very top of the page. */
+.accent-bar {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 185, 129, 0.9) 18%,
+    rgba(246, 221, 151, 0.95) 50%,
+    rgba(220, 38, 38, 0.9) 82%,
+    transparent
+  );
+}
+
+/* A small centred gold divider used above section headings. */
+.gold-rule {
+  background: linear-gradient(90deg, transparent, rgba(246, 221, 151, 0.55), transparent);
+}
+
+/* Premium frosted card: glass body + a gradient hairline border that
+   lights up (gold → emerald) on hover, plus a lift and a soft glow. */
+.premium-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease,
+    border-color 0.4s ease;
+  overflow: hidden;
+}
+
+.premium-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(246, 221, 151, 0.55),
+    rgba(16, 185, 129, 0.3) 45%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.premium-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45), 0 0 44px rgba(16, 185, 129, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.premium-card:hover::before {
+  opacity: 1;
+}
+
+/* Gentle floating drift for decorative motifs. */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.animate-float {
+  animation: float-slow 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* A slow diagonal light sweep — premium sheen across a surface. */
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  60%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.sheen-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  animation: sheen-sweep 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .sheen-sweep::after {
+    animation: none;
+  }
+}
+
 /* Custom scrollbar — translucent to match the glass theme */
 ::-webkit-scrollbar {
   width: 10px;
