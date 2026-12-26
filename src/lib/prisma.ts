@@ -5,6 +5,16 @@ import { PrismaClient } from "@prisma/client";
 // URL leaked the database password into the repository). Point DATABASE_URL at
 // the correct Neon *pooled* database in the hosting environment; if a platform
 // integration sets a wrong value, fix it there, not here.
+//
+// Guard against hijacking: the Vercel Neon/Postgres integration injects its OWN
+// DATABASE_URL pointing at a separate, auto-provisioned database (empty/stale
+// data). When PRIMARY_DATABASE_URL is provided it ALWAYS wins, so no platform
+// integration can silently repoint production at the wrong database again. The
+// value lives only in the environment — never hardcoded in source.
+if (process.env.PRIMARY_DATABASE_URL) {
+  process.env.DATABASE_URL = process.env.PRIMARY_DATABASE_URL;
+}
+
 if (!process.env.DATABASE_URL) {
   throw new Error(
     "DATABASE_URL environment variable is required. " +
