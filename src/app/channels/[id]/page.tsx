@@ -143,7 +143,7 @@ export default function ChannelPage() {
             {t("channel_not_found_desc")}
           </p>
           <Link
-            href="/"
+            href="/watch"
             className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition-colors text-sm"
             prefetch={true}
           >
@@ -162,7 +162,7 @@ export default function ChannelPage() {
       {/* Back Button */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <Link
-          href="/"
+          href="/watch"
           className="inline-flex items-center gap-1.5 sm:gap-2 text-gray-400 hover:text-white transition-colors text-xs sm:text-sm font-medium"
           prefetch={true}
         >

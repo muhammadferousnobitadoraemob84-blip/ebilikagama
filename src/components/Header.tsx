@@ -329,7 +329,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group" prefetch={!isGuest}>
+          <Link href="/watch" className="flex items-center gap-2.5 group" prefetch={!isGuest}>
             {settings.site_logo ? (
               <img
                 src={settings.site_logo}
@@ -349,14 +349,14 @@ export default function Header() {
           {/* Desktop Nav + Language + Admin Profile */}
           <nav className="hidden md:flex items-center gap-5 lg:gap-6">
             <Link
-              href="/"
+              href="/watch"
               className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
               prefetch={!isGuest}
             >
               {t("nav_home")}
             </Link>
             <Link
-              href="/#saluran-tv"
+              href="/watch#saluran-tv"
               className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
               prefetch={!isGuest}
             >
@@ -370,7 +370,7 @@ export default function Header() {
               {t("nav_radio")}
             </Link>
             <Link
-              href="/#saluran-khas"
+              href="/watch#saluran-khas"
               className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
               prefetch={!isGuest}
             >
@@ -618,7 +618,7 @@ export default function Header() {
       >
         <nav className="px-4 pb-4 pt-2 border-t border-white/10 flex flex-col gap-1">
           <Link
-            href="/"
+            href="/watch"
             onClick={() => setMobileMenuOpen(false)}
             className="text-gray-300 hover:text-white hover:bg-white/5 transition-all text-sm font-medium px-4 py-3 rounded-lg"
             prefetch={!isGuest}
@@ -626,7 +626,7 @@ export default function Header() {
             {t("nav_home")}
           </Link>
           <Link
-            href="/#saluran-tv"
+            href="/watch#saluran-tv"
             onClick={() => setMobileMenuOpen(false)}
             className="text-gray-300 hover:text-white hover:bg-white/5 transition-all text-sm font-medium px-4 py-3 rounded-lg"
             prefetch={!isGuest}
@@ -642,7 +642,7 @@ export default function Header() {
             {t("nav_radio")}
           </Link>
           <Link
-            href="/#saluran-khas"
+            href="/watch#saluran-khas"
             onClick={() => setMobileMenuOpen(false)}
             className="text-gray-300 hover:text-white hover:bg-white/5 transition-all text-sm font-medium px-4 py-3 rounded-lg"
             prefetch={!isGuest}

@@ -11,7 +11,7 @@ const LOGIN_TIMEOUT_MS = 15_000;
 
 export default function SignInPage() {
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/";
+  const redirect = searchParams.get("redirect") || "/watch";
   const { t } = useLanguage();
 
   const [username, setUsername] = useState("");
@@ -100,7 +100,7 @@ export default function SignInPage() {
       // by pre-login cache entries. It is also typically faster than a
       // client-side push here, because no stale RSC round-trip precedes it.
       setLoading(false);
-      window.location.replace(redirect || "/");
+      window.location.replace(redirect || "/watch");
       return;
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {

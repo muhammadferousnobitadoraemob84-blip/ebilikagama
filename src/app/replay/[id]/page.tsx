@@ -68,7 +68,7 @@ export default function ReplayPage() {
           <h1 className="text-xl sm:text-2xl font-bold mb-4">{t("replay_not_found_title")}</h1>
           <p className="text-gray-400 mb-6">{error || t("replay_not_found_desc")}</p>
           <Link
-            href="/"
+            href="/watch"
             className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium"
           >
             {t("replay_back_home")}
@@ -83,7 +83,7 @@ export default function ReplayPage() {
       {/* Back Button — same as Channel page */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <Link
-          href="/"
+          href="/watch"
           className="inline-flex items-center gap-1.5 sm:gap-2 text-gray-400 hover:text-white transition-colors text-xs sm:text-sm font-medium"
         >
           <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

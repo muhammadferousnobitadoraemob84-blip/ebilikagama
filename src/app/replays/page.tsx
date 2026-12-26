@@ -70,7 +70,7 @@ export default function ReplaysPage() {
       <div className="bg-gray-900 border-b border-gray-800 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex items-center gap-3 sm:gap-4">
           <Link
-            href="/"
+            href="/watch"
             className="text-gray-400 hover:text-white transition-colors flex-shrink-0"
           >
             <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -9,10 +9,34 @@ import { setVisitorSessionId } from "@/lib/track-activity";
 // network hangs (cold serverless start, DB stall, lost connection).
 const LOGIN_TIMEOUT_MS = 15_000;
 
+// Entrance labels kept local (trilingual) so the admin gateway reads clearly
+// without depending on portal/public translation keys.
+const ENTRANCE: Record<"en" | "bm" | "zh", { title: string; sub: string; secure: string; home: string }> = {
+  en: {
+    title: "Admin Portal",
+    sub: "Restricted area — authorised administrators only.",
+    secure: "Secure sign-in",
+    home: "← Back to main site",
+  },
+  bm: {
+    title: "Portal Pentadbir",
+    sub: "Kawasan terhad — pentadbir yang dibenarkan sahaja.",
+    secure: "Log masuk selamat",
+    home: "← Kembali ke laman utama",
+  },
+  zh: {
+    title: "管理门户",
+    sub: "受限区域——仅限授权管理员。",
+    secure: "安全登录",
+    home: "← 返回主站",
+  },
+};
+
 export default function AdminLogin() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/admin";
   const { language, setLanguage, t } = useLanguage();
+  const e = ENTRANCE[(["en", "bm", "zh"].includes(language) ? language : "en") as "en" | "bm" | "zh"];
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -20,8 +44,8 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
     if (loading) return; // no duplicate submissions
     setError("");
     setLoading(true);
@@ -75,19 +99,41 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[#070709]">
+      {/* Admin control-surface backdrop — deliberately distinct from the
+          public (emerald) landing: a dark red vignette + fine grid. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.6]"
+        style={{
+          backgroundImage:
+            "radial-gradient(900px 600px at 50% -10%, rgba(220,38,38,0.22), transparent 60%), radial-gradient(700px 500px at 100% 110%, rgba(120,20,20,0.18), transparent 60%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+          maskImage: "radial-gradient(circle at 50% 40%, black, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(circle at 50% 40%, black, transparent 75%)",
+        }}
+      />
+
+      <div className="relative w-full max-w-md">
         {/* Language switcher */}
-        <div className="flex justify-center gap-2 mb-6">
+        <div className="flex justify-center gap-2 mb-7">
           {["en", "bm", "zh"].map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => setLanguage(lang as "en" | "bm" | "zh")}
-              className={`px-3 py-1 text-sm rounded-lg transition-colors ${
+              className={`px-3 py-1 text-sm rounded-lg border transition-colors ${
                 language === lang
-                  ? "bg-gray-700 text-white"
-                  : "bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white"
+                  ? "bg-red-600/20 border-red-500/40 text-white"
+                  : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
               }`}
             >
               {lang === "bm" ? "Bahasa Melayu" : lang === "zh" ? "中文" : "English"}
@@ -95,17 +141,31 @@ export default function AdminLogin() {
           ))}
         </div>
 
-        {/* Logo */}
+        {/* Branded admin header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-red-600 to-red-800 rounded-2xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4 shadow-lg shadow-red-600/20">
-            MS
+          <div className="relative mx-auto mb-5 w-16 h-16">
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 shadow-lg shadow-red-900/40" />
+            <div className="absolute inset-0 flex items-center justify-center text-white">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3l7 3v5c0 4.2-2.9 7.3-7 8.6C7.9 18.3 5 15.2 5 11V6l7-3z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.5 12l1.8 1.8L15 10" />
+              </svg>
+            </div>
           </div>
-          <h1 className="text-white text-2xl font-bold">{t("sign_in_title")}</h1>
-          <p className="text-gray-400 mt-2">{t("admin_access_only")}</p>
+          <h1 className="text-white text-2xl font-bold tracking-tight">{e.title}</h1>
+          <p className="text-gray-400 mt-2 text-sm">{e.sub}</p>
         </div>
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 bg-white/[0.05] backdrop-blur-2xl rounded-3xl border border-red-500/15 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+        >
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-red-300/70 font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+            {e.secure}
+          </div>
+
           {error && (
             <div className="bg-red-600/10 border border-red-600/30 text-red-400 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
               <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -128,7 +188,7 @@ export default function AdminLogin() {
               <input
                 type="text"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(ev) => setUsername(ev.target.value)}
                 className="admin-input pl-10!"
                 placeholder="Masukkan username"
                 required
@@ -151,7 +211,7 @@ export default function AdminLogin() {
               <input
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(ev) => setPassword(ev.target.value)}
                 className="admin-input pl-10! pr-10!"
                 placeholder="Masukkan kata laluan"
                 required
@@ -193,9 +253,13 @@ export default function AdminLogin() {
           </button>
         </form>
 
-        <div className="mt-6 text-center">
-          <a href="/sign-in" className="text-gray-500 hover:text-gray-300 text-sm transition-colors">
-            ← Kembali ke log masuk pengguna
+        <div className="mt-6 flex items-center justify-center gap-5 text-sm">
+          <a href="/" className="text-gray-500 hover:text-gray-300 transition-colors">
+            {e.home}
+          </a>
+          <span className="w-px h-4 bg-white/10" />
+          <a href="/sign-in" className="text-gray-500 hover:text-gray-300 transition-colors">
+            {t("sign_in_button")}
           </a>
         </div>
       </div>

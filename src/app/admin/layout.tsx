@@ -69,7 +69,7 @@ export default function AdminLayout({
   // (owner/admin/editor/viewer per spec §21). Normal users bounce home.
   useEffect(() => {
     if (!loading && user && !(user.role === "admin" || user.role === "owner" || user.role === "editor" || user.role === "viewer")) {
-      router.replace("/");
+      router.replace("/watch");
     }
   }, [loading, user, router]);
 
